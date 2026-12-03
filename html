@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>İsaxArı - Kovan Takip Sistemi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🐝 İsaxArı Kovan Takip</h1>
+    <p class="subtitle">Çevrimdışı Koloni Yönetim Paneli</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="openTab('liste')">Kovanlar</button>
+    <button class="tab-btn" onclick="openTab('ekle')">+ Yeni Kovan</button>
+    <button class="tab-btn" onclick="openTab('istatistik')">İstatistik</button>
+    <button class="tab-btn" onclick="openTab('yedek')">Yedekle</button>
+  </nav>
+
+  <!-- KOVAN LİSTESİ -->
+  <section id="liste" class="tab-content active">
+    <input type="text" id="aramaInput" placeholder="Kovan no, konum veya not ara..." onkeyup="kovanlariListele()" />
+    <div id="kovanListesi" class="card-container"></div>
+  </section>
+
+  <!-- YENİ KOVAN EKLE / DÜZENLE -->
+  <section id="ekle" class="tab-content">
+    <form id="kovanForm">
+      <input type="hidden" id="editId" />
+      <label>Kovan Numarası *</label>
+      <input type="text" id="kovanNo" placeholder="Örn: K-01" required />
+
+      <label>Konum (Gülnar / Anamur / Yayla)</label>
+      <input type="text" id="konum" placeholder="Örn: Saray Mah. / Anamur Sahil" />
+
+      <label>Ana Arı Yaşı ve Çiftleşme Tarihi</label>
+      <input type="text" id="anaAri" placeholder="Örn: 2026 - Nisan Çiftleşmesi" />
+
+      <label>Kışlatma Çerçeve Sayısı</label>
+      <input type="number" id="kislatmaCerceve" min="1" max="20" placeholder="Örn: 7" />
+
+      <label>Yaz Bal Verimi (kg)</label>
+      <input type="number" step="0.1" id="balVerimi" placeholder="Örn: 18.5" />
+
+      <label>Koloni Sağlık ve Bakım Notu (Şurup, Resetix, Izgara)</label>
+      <textarea id="bakimNotu" rows="3" placeholder="Örn: 1:1 şurup verildi, ana arı ızgarası konuldu, Varroa temiz."></textarea>
+
+      <button type="submit" class="btn-primary">Kaydet</button>
+      <button type="button" id="iptalBtn" class="btn-secondary hidden" onclick="formSifirla()">İptal</button>
+    </form>
+  </section>
+
+  <!-- VERİMLİLİK İSTATİSTİKLERİ -->
+  <section id="istatistik" class="tab-content">
+    <div id="ozetKartlar" class="stats-grid"></div>
+    <h3>Kovan Bazlı Bal Verimi Sıralaması</h3>
+    <div id="verimSiralamasi"></div>
+  </section>
+
+  <!-- JSON YEDEKLEME -->
+  <section id="yedek" class="tab-content">
+    <div class="card">
+      <h3>Verileri Dışa Aktar (JSON)</h3>
+      <p>Telefon değişimi veya uygulama güncellemesi öncesi tüm kovan kayıtlarını kopyalayın.</p>
+      <button class="btn-primary" onclick="veriyiDisaAktar()">Yedek Kodunu Oluştur</button>
+      <textarea id="yedekAlani" rows="6" placeholder="Yedek verisi burada görünür veya geri yüklemek için buraya yapıştırın..."></textarea>
+      <button class="btn-secondary" onclick="veriyiIceAktar()">Yapıştırılan Yedeği Geri Yükle</button>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
