@@ -1,0 +1,31 @@
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: #f4f1ea; color: #2c2416; padding-bottom: 30px; }
+header { background: #d97706; color: #fff; padding: 16px; text-align: center; }
+header h1 { margin: 0; font-size: 1.4rem; }
+.subtitle { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+
+.tabs { display: flex; background: #b45309; position: sticky; top: 0; z-index: 10; }
+.tab-btn { flex: 1; padding: 12px 4px; border: none; background: transparent; color: #fde68a; font-weight: 600; font-size: 0.85rem; }
+.tab-btn.active { background: #f4f1ea; color: #b45309; border-top: 3px solid #78350f; }
+
+.tab-content { display: none; padding: 14px; }
+.tab-content.active { display: block; }
+
+input, textarea { width: 100%; padding: 12px; margin: 6px 0 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; background: #fff; }
+label { font-weight: 600; font-size: 0.9rem; color: #451a03; }
+
+.btn-primary { width: 100%; padding: 14px; background: #d97706; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; margin-bottom: 8px; }
+.btn-secondary { width: 100%; padding: 12px; background: #64748b; color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; }
+.hidden { display: none; }
+
+.card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); border-left: 5px solid #d97706; }
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.kovan-badge { background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+.card-actions button { padding: 6px 10px; margin-left: 6px; border: none; border-radius: 6px; font-size: 0.85rem; }
+.btn-edit { background: #e0f2fe; color: #0369a1; }
+.btn-del { background: #fee2e2; color: #b91c1c; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-box { background: #fff; padding: 14px; border-radius: 10px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.06); }
+.stat-val { font-size: 1.5rem; font-weight: bold; color: #b45309; }
+.stat-lbl { font-size: 0.8rem; color: #64748b; }
