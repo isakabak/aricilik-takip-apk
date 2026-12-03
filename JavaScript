@@ -1,0 +1,148 @@
+const STORAGE_KEY = "isaxari_kovanlar_v1";
+let kovanlar = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+function kaydetStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(kovanlar));
+}
+
+function openTab(tabId) {
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  event.target.classList.add("active");
+
+  if (tabId === "liste") kovanlariListele();
+  if (tabId === "istatistik") istatistikHesapla();
+}
+
+document.getElementById("kovanForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const editId = document.getElementById("editId").value;
+
+  const kayit = {
+    id: editId ? Number(editId) : Date.now(),
+    kovanNo: document.getElementById("kovanNo").value.trim(),
+    konum: document.getElementById("konum").value.trim(),
+    anaAri: document.getElementById("anaAri").value.trim(),
+    kislatmaCerceve: Number(document.getElementById("kislatmaCerceve").value) || 0,
+    balVerimi: Number(document.getElementById("balVerimi").value) || 0,
+    bakimNotu: document.getElementById("bakimNotu").value.trim(),
+    guncelleme: new Date().toLocaleDateString("tr-TR")
+  };
+
+  if (editId) {
+    const index = kovanlar.findIndex(k => k.id === Number(editId));
+    kovanlar[index] = kayit;
+  } else {
+    kovanlar.push(kayit);
+  }
+
+  kaydetStorage();
+  formSifirla();
+  document.querySelector(".tab-btn").click();
+});
+
+function kovanlariListele() {
+  const arama = document.getElementById("aramaInput").value.toLowerCase();
+  const listeDiv = document.getElementById("kovanListesi");
+  listeDiv.innerHTML = "";
+
+  const filtreli = kovanlar.filter(k =>
+    k.kovanNo.toLowerCase().includes(arama) ||
+    k.konum.toLowerCase().includes(arama) ||
+    k.bakimNotu.toLowerCase().includes(arama)
+  );
+
+  if (filtreli.length === 0) {
+    listeDiv.innerHTML = "<p style='text-align:center;color:#64748b;'>Kayıtlı kovan bulunamadı.</p>";
+    return;
+  }
+
+  filtreli.forEach(k => {
+    listeDiv.innerHTML += `
+      <div class="card">
+        <div class="card-header">
+          <span class="kovan-badge">${k.kovanNo} • ${k.konum || "Konum Yok"}</span>
+          <div class="card-actions">
+            <button class="btn-edit" onclick="kovanDuzenle(${k.id})">Düzenle</button>
+            <button class="btn-del" onclick="kovanSil(${k.id})">Sil</button>
+          </div>
+        </div>
+        <div><strong>Ana Arı:</strong> ${k.anaAri || "-"}</div>
+        <div><strong>Kışlatma:</strong> ${k.kislatmaCerceve} Çerçeve | <strong>Bal:</strong> ${k.balVerimi} kg</div>
+        <div style="margin-top:6px;font-size:0.9rem;color:#475569;">📝 ${k.bakimNotu || "Not girilmemiş."}</div>
+        <div style="margin-top:4px;font-size:0.75rem;color:#94a3b8;">Son Güncelleme: ${k.guncelleme}</div>
+      </div>
+    `;
+  });
+}
+
+function kovanDuzenle(id) {
+  const k = kovanlar.find(item => item.id === id);
+  if (!k) return;
+  document.getElementById("editId").value = k.id;
+  document.getElementById("kovanNo").value = k.kovanNo;
+  document.getElementById("konum").value = k.konum;
+  document.getElementById("anaAri").value = k.anaAri;
+  document.getElementById("kislatmaCerceve").value = k.kislatmaCerceve;
+  document.getElementById("balVerimi").value = k.balVerimi;
+  document.getElementById("bakimNotu").value = k.bakimNotu;
+  document.getElementById("iptalBtn").classList.remove("hidden");
+  document.querySelectorAll(".tab-btn")[1].click();
+}
+
+function kovanSil(id) {
+  if (!confirm("Bu kovan kaydı silinsin mi?")) return;
+  kovanlar = kovanlar.filter(k => k.id !== id);
+  kaydetStorage();
+  kovanlariListele();
+}
+
+function formSifirla() {
+  document.getElementById("kovanForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("iptalBtn").classList.add("hidden");
+}
+
+function istatistikHesapla() {
+  const toplamKovan = kovanlar.length;
+  const toplamBal = kovanlar.reduce((t, k) => t + k.balVerimi, 0);
+  const ortBal = toplamKovan ? (toplamBal / toplamKovan).toFixed(1) : 0;
+  const ortCerceve = toplamKovan
+    ? (kovanlar.reduce((t, k) => t + k.kislatmaCerceve, 0) / toplamKovan).toFixed(1)
+    : 0;
+
+  document.getElementById("ozetKartlar").innerHTML = `
+    <div class="stat-box"><div class="stat-val">${toplamKovan}</div><div class="stat-lbl">Toplam Kovan</div></div>
+    <div class="stat-box"><div class="stat-val">${toplamBal.toFixed(1)} kg</div><div class="stat-lbl">Toplam Bal</div></div>
+    <div class="stat-box"><div class="stat-val">${ortBal} kg</div><div class="stat-lbl">Kovan Ort. Bal</div></div>
+    <div class="stat-box"><div class="stat-val">${ortCerceve}</div><div class="stat-lbl">Ort. Kışlatma Çerçeve</div></div>
+  `;
+
+  const sirali = [...kovanlar].sort((a, b) => b.balVerimi - a.balVerimi);
+  document.getElementById("verimSiralamasi").innerHTML = sirali.map((k, i) => `
+    <div class="card" style="padding:10px;">
+      <strong>#${i + 1} ${k.kovanNo}</strong> (${k.konum || "-"}) — <strong>${k.balVerimi} kg</strong> (${k.kislatmaCerceve} çerçeve)
+    </div>
+  `).join("");
+}
+
+function veriyiDisaAktar() {
+  document.getElementById("yedekAlani").value = JSON.stringify(kovanlar);
+  alert("Yedek kodu oluşturuldu. Metin kutusundaki kodu kopyalayıp saklayabilirsiniz.");
+}
+
+function veriyiIceAktar() {
+  try {
+    const veri = JSON.parse(document.getElementById("yedekAlani").value);
+    if (!Array.isArray(veri)) throw new Error();
+    kovanlar = veri;
+    kaydetStorage();
+    alert("Yedek başarıyla geri yüklendi!");
+    kovanlariListele();
+  } catch {
+    alert("Geçersiz yedek formatı!");
+  }
+}
+
+kovanlariListele();
